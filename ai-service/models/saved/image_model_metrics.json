@@ -1,0 +1,44 @@
+{
+  "test_loss": 0.6161848902702332,
+  "test_accuracy": 0.7179487347602844,
+  "training_date": "2026-03-27T01:17:47.173043",
+  "epochs_trained": 15,
+  "class_names": [
+    "benign",
+    "malignant",
+    "normal"
+  ],
+  "classification_report": {
+    "benign": {
+      "precision": 0.9615384615384616,
+      "recall": 0.5681818181818182,
+      "f1-score": 0.7142857142857143,
+      "support": 44.0
+    },
+    "malignant": {
+      "precision": 0.6551724137931034,
+      "recall": 0.9047619047619048,
+      "f1-score": 0.76,
+      "support": 21.0
+    },
+    "normal": {
+      "precision": 0.5217391304347826,
+      "recall": 0.9230769230769231,
+      "f1-score": 0.6666666666666666,
+      "support": 13.0
+    },
+    "accuracy": 0.717948717948718,
+    "macro avg": {
+      "precision": 0.7128166685887826,
+      "recall": 0.7986735486735487,
+      "f1-score": 0.7136507936507935,
+      "support": 78.0
+    },
+    "weighted avg": {
+      "precision": 0.8057554063205083,
+      "recall": 0.717948717948718,
+      "f1-score": 0.7186568986568986,
+      "support": 78.0
+    }
+  }
+}

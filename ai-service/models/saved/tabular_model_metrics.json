@@ -1,0 +1,171 @@
+{
+  "random_forest": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "auc_roc": 1.0,
+    "classification_report": {
+      "B": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 36.0
+      },
+      "M": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 21.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 57.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 57.0
+      }
+    }
+  },
+  "xgboost": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "auc_roc": 1.0,
+    "classification_report": {
+      "B": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 36.0
+      },
+      "M": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 21.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 57.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 57.0
+      }
+    }
+  },
+  "feature_names": [
+    "radius_mean",
+    "texture_mean",
+    "perimeter_mean",
+    "area_mean",
+    "smoothness_mean",
+    "compactness_mean",
+    "concavity_mean",
+    "concave points_mean",
+    "symmetry_mean",
+    "fractal_dimension_mean",
+    "radius_se",
+    "texture_se",
+    "perimeter_se",
+    "area_se",
+    "smoothness_se",
+    "compactness_se",
+    "concavity_se",
+    "concave points_se",
+    "symmetry_se",
+    "fractal_dimension_se",
+    "radius_worst",
+    "texture_worst",
+    "perimeter_worst",
+    "area_worst",
+    "smoothness_worst",
+    "compactness_worst",
+    "concavity_worst",
+    "concave points_worst",
+    "symmetry_worst",
+    "fractal_dimension_worst"
+  ],
+  "class_names": [
+    "B",
+    "M"
+  ],
+  "rf_feature_importance": {
+    "perimeter_worst": 0.1678605206595348,
+    "area_worst": 0.13144760108415124,
+    "concave points_mean": 0.10254237378496953,
+    "concave points_worst": 0.09886549914584884,
+    "radius_worst": 0.08360999036593669,
+    "radius_mean": 0.055131303931165256,
+    "concavity_mean": 0.05446478306216125,
+    "perimeter_mean": 0.05346649624278959,
+    "area_mean": 0.034431654828262284,
+    "concavity_worst": 0.031774038089148846,
+    "area_se": 0.029150539660890904,
+    "texture_worst": 0.017046861462047282,
+    "compactness_mean": 0.016922143794252227,
+    "compactness_worst": 0.015796929145686943,
+    "symmetry_worst": 0.015200412286017368,
+    "radius_se": 0.014607193884161093,
+    "texture_mean": 0.01218318668204092,
+    "smoothness_worst": 0.011354420627015964,
+    "perimeter_se": 0.008135459701460486,
+    "fractal_dimension_worst": 0.006928796051988433,
+    "concavity_se": 0.006265556965107846,
+    "smoothness_mean": 0.004959667456991937,
+    "smoothness_se": 0.004367674462442727,
+    "fractal_dimension_se": 0.0042507028614842185,
+    "symmetry_mean": 0.004034903015905448,
+    "fractal_dimension_mean": 0.0034798262906772137,
+    "texture_se": 0.0033683487317828437,
+    "compactness_se": 0.0031932810001988094,
+    "concave points_se": 0.0028386687093670303,
+    "symmetry_se": 0.002321166016511884
+  },
+  "xgb_feature_importance": {
+    "perimeter_worst": 0.24363045394420624,
+    "concave points_mean": 0.1520587056875229,
+    "area_worst": 0.12960731983184814,
+    "radius_worst": 0.10553082823753357,
+    "concave points_worst": 0.08289964497089386,
+    "perimeter_mean": 0.030211178585886955,
+    "concavity_mean": 0.028289740905165672,
+    "concavity_worst": 0.026633955538272858,
+    "texture_mean": 0.023890674114227295,
+    "area_mean": 0.019231541082262993,
+    "texture_worst": 0.018442852422595024,
+    "radius_mean": 0.013664515689015388,
+    "compactness_worst": 0.013422719202935696,
+    "fractal_dimension_worst": 0.011550971306860447,
+    "radius_se": 0.009796100668609142,
+    "perimeter_se": 0.00961704459041357,
+    "smoothness_worst": 0.008669514209032059,
+    "area_se": 0.008181728422641754,
+    "symmetry_worst": 0.008045045658946037,
+    "texture_se": 0.007983006536960602,
+    "compactness_se": 0.007949736900627613,
+    "compactness_mean": 0.006937088444828987,
+    "smoothness_se": 0.005446189548820257,
+    "fractal_dimension_se": 0.005240995436906815,
+    "smoothness_mean": 0.005209329072386026,
+    "fractal_dimension_mean": 0.004922975320369005,
+    "concavity_se": 0.0037118075415492058,
+    "symmetry_mean": 0.0035741450265049934,
+    "symmetry_se": 0.002881453838199377,
+    "concave points_se": 0.002768706763163209
+  },
+  "training_date": "2026-03-26T11:31:41.963505"
+}
