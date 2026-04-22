@@ -910,6 +910,28 @@ const SelfTest = () => {
                         </dl>
                       </div>
 
+                      {/* Extracted Parameters for PDF view */}
+                      {activeTab === 'pdf' && pdfExtractedFields.length > 0 && (
+                        <div className="border rounded-lg p-4 bg-gray-50">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-medium text-gray-900">Extracted Clinical Parameters</h4>
+                            <span className="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full">{pdfExtractedFields.length} Fields</span>
+                          </div>
+                          <div className="max-h-60 overflow-y-auto pr-2">
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                              {pdfExtractedFields.map(field => (
+                                <div key={field} className="flex justify-between items-center text-sm border-b border-gray-200 pb-1">
+                                  <span className="text-gray-600 capitalize text-xs truncate mr-2" title={field.replace(/_/g, ' ')}>
+                                    {field.replace(/_/g, ' ')}
+                                  </span>
+                                  <span className="font-medium text-gray-900 text-xs">{tabularData[field]}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Grad-CAM Visualization */}
                       {result.aiResult?.gradcam?.visualization && (
                         <div>

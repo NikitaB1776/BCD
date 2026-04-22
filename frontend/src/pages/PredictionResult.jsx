@@ -236,7 +236,7 @@ const PredictionResult = () => {
                 </div>
               )}
 
-              {/* Tabular Result */}
+              {/* Tabular Result and Data */}
               {prediction?.tabularResult && (
                 <div>
                   <h4 className="text-sm font-medium text-gray-700 mb-2">Clinical Data Model Result</h4>
@@ -249,6 +249,21 @@ const PredictionResult = () => {
                       Model: {prediction.tabularResult.modelUsed}
                     </p>
                   </div>
+                  
+                  {/* Extracted Data Rendering */}
+                  {prediction?.tabularData && Object.keys(prediction.tabularData).length > 0 && (
+                    <div className="mt-4 border rounded-lg p-3 bg-gray-50 max-h-60 overflow-y-auto">
+                      <h5 className="text-xs font-semibold text-gray-700 mb-2 uppercase tracking-wider">Clinical Features Used</h5>
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                        {Object.entries(prediction.tabularData).map(([key, val]) => (
+                           <div key={key} className="flex justify-between items-center text-xs border-b border-gray-200 pb-1">
+                             <span className="text-gray-600 capitalize truncate mr-2" title={key.replace(/_/g, ' ')}>{key.replace(/_/g, ' ')}</span>
+                             <span className="font-medium text-gray-900">{typeof val === 'number' ? val.toFixed(4) : val}</span>
+                           </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
