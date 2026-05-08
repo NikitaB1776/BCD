@@ -17,12 +17,14 @@ import BookAppointment from './pages/BookAppointment';
 import MyAppointments from './pages/MyAppointments';
 import History from './pages/History';
 import PredictionResult from './pages/PredictionResult';
+import Chat from './pages/Chat';
 
 // Doctor Pages
 import DoctorDashboard from './pages/DoctorDashboard';
 import ManageAvailability from './pages/ManageAvailability';
 import AppointmentRequests from './pages/AppointmentRequests';
 import DoctorProfile from './pages/DoctorProfile';
+import ChatRequests from './pages/ChatRequests';
 
 // Admin Pages
 import AdminDashboard from './pages/AdminDashboard';
@@ -118,6 +120,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/chat"
+            element={
+              <ProtectedRoute roles={['patient', 'doctor']}>
+                <Chat />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Doctor routes */}
           <Route
@@ -149,6 +159,14 @@ function App() {
             element={
               <ProtectedRoute roles={['doctor']}>
                 <DoctorProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/chat-requests"
+            element={
+              <ProtectedRoute roles={['doctor']}>
+                <ChatRequests />
               </ProtectedRoute>
             }
           />

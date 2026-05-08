@@ -65,6 +65,7 @@ export const predictionsAPI = {
   getStats: (params) => api.get('/predictions/stats', { params }),
   delete: (id) => api.delete(`/predictions/${id}`),
   addNotes: (id, data) => api.put(`/predictions/${id}/notes`, data),
+  downloadReport: (id) => api.get(`/predictions/${id}/report`, { responseType: 'blob' }),
 };
 
 // Patients API
@@ -115,6 +116,18 @@ export const adminAPI = {
   approveDoctor: (id) => api.put(`/admin/doctors/${id}/approve`),
   rejectDoctor: (id, data) => api.put(`/admin/doctors/${id}/reject`, data),
   getHealth: () => api.get('/admin/health'),
+};
+
+// Chat API
+export const chatsAPI = {
+  requestChat: (data) => api.post('/chats/requests', data),
+  getPatientRequests: (params) => api.get('/chats/requests', { params }),
+  getDoctorRequests: (params) => api.get('/chats/requests/doctor', { params }),
+  acceptRequest: (id) => api.put(`/chats/requests/${id}/accept`),
+  rejectRequest: (id) => api.put(`/chats/requests/${id}/reject`),
+  getThreads: () => api.get('/chats/threads'),
+  getMessages: (id) => api.get(`/chats/${id}/messages`),
+  sendMessage: (id, data) => api.post(`/chats/${id}/messages`, data),
 };
 
 export default api;

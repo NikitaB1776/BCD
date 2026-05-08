@@ -1,17 +1,15 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { availabilityAPI } from '../services/api';
+import { useNavigate } from 'react-router-dom';
+import { availabilityAPI, chatsAPI } from '../services/api';
 import Navbar from '../components/Navbar';
 import toast from 'react-hot-toast';
 import {
   Search,
   Stethoscope,
-  Star,
-  MapPin,
   Clock,
   Calendar,
   ArrowRight,
-  Filter
+  MessageSquare
 } from 'lucide-react';
 
 const FindDoctors = () => {
@@ -21,6 +19,9 @@ const FindDoctors = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [specialization, setSpecialization] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
+  const [chatModal, setChatModal] = useState({ open: false, doctor: null });
+  const [chatNote, setChatNote] = useState('');
+  const [sendingChatRequest, setSendingChatRequest] = useState(false);
 
   useEffect(() => {
     fetchDoctors();
@@ -56,6 +57,34 @@ const FindDoctors = () => {
     'Internal Medicine',
     'Pathology'
   ];
+
+  const openChatModal = (doctor) => {
+    setChatModal({ open: true, doctor });
+    setChatNote('');
+  };
+
+  const closeChatModal = () => {
+    setChatModal({ open: false, doctor: null });
+    setChatNote('');
+  };
+
+  const handleRequestChat = async () => {
+    if (!chatModal.doctor?._id) return;
+    setSendingChatRequest(true);
+    try {
+      await chatsAPI.requestChat({
+        doctorId: chatModal.doctor._id,
+        note: chatNote.trim() || undefined
+      });
+      toast.success('Chat request sent');
+      closeChatModal();
+    } catch (error) {
+      console.error('Error sending chat request:', error);
+      toast.error(error.response?.data?.error || 'Failed to send chat request');
+    } finally {
+      setSendingChatRequest(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-sky-50 to-white">
@@ -173,13 +202,22 @@ const FindDoctors = () => {
                 </div>
 
                 <div className="px-6 py-4 bg-gradient-to-br from-blue-50 via-sky-50 to-white border-t border-gray-100">
-                  <button
-                    onClick={() => navigate(`/book-appointment/${doctor._id}`)}
-                    className="w-full btn-primary flex items-center justify-center"
-                  >
-                    Book Appointment
-                    <ArrowRight size={16} className="ml-2" />
-                  </button>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      onClick={() => navigate(`/book-appointment/${doctor._id}`)}
+                      className="w-full btn-primary flex items-center justify-center"
+                    >
+                      Book Appointment
+                      <ArrowRight size={16} className="ml-2" />
+                    </button>
+                    <button
+                      onClick={() => openChatModal(doctor)}
+                      className="w-full btn-secondary flex items-center justify-center"
+                    >
+                      <MessageSquare size={16} className="mr-2" />
+                      Request Chat
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -208,6 +246,48 @@ const FindDoctors = () => {
           </div>
         )}
       </main>
+
+      {chatModal.open && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
+            <div className="p-6">
+              <h2 className="text-xl font-bold text-gray-900">Request Chat</h2>
+              <p className="text-gray-600 text-sm mt-1">
+                Send a chat request to Dr. {chatModal.doctor?.name}
+              </p>
+
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Message (optional)
+                </label>
+                <textarea
+                  value={chatNote}
+                  onChange={(e) => setChatNote(e.target.value)}
+                  placeholder="Share a brief reason for the chat request..."
+                  rows={3}
+                  className="input-field"
+                />
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={closeChatModal}
+                  className="flex-1 btn-secondary"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleRequestChat}
+                  disabled={sendingChatRequest}
+                  className="flex-1 btn-primary"
+                >
+                  {sendingChatRequest ? <div className="spinner"></div> : 'Send Request'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

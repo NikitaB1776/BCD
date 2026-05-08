@@ -169,7 +169,7 @@ const PatientDashboard = () => {
             <div className="p-6 border-b border-gray-100">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900">Recent Tests</h2>
-                <Link to="/history" className="text-sm text-primary-600 hover:text-primary-700">
+                <Link to="/my-history" className="text-sm text-primary-600 hover:text-primary-700">
                   View all
                 </Link>
               </div>

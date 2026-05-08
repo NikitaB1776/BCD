@@ -14,7 +14,8 @@ import {
   Stethoscope,
   Activity,
   User,
-  Clock
+  Clock,
+  MessageSquare
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -36,6 +37,7 @@ const Navbar = () => {
     { path: '/find-doctors', label: 'Find Doctors', icon: Stethoscope },
     { path: '/my-appointments', label: 'Appointments', icon: Calendar },
     { path: '/my-history', label: 'History', icon: History },
+    { path: '/chat', label: 'Chat', icon: MessageSquare },
   ];
 
   // Doctor navigation links
@@ -43,6 +45,8 @@ const Navbar = () => {
     { path: '/doctor/dashboard', label: 'Dashboard', icon: Home },
     { path: '/manage-availability', label: 'Availability', icon: Clock },
     { path: '/appointment-requests', label: 'Appointments', icon: Calendar },
+    { path: '/chat-requests', label: 'Chat Requests', icon: MessageSquare },
+    { path: '/chat', label: 'Chat', icon: MessageSquare },
     { path: '/doctor-profile', label: 'Profile', icon: User },
   ];
 

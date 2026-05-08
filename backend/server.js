@@ -18,6 +18,7 @@ import authRoutes from './routes/auth.js';
 import patientRoutes from './routes/patients.js';
 import predictionRoutes from './routes/predictions.js';
 import reportRoutes from './routes/reports.js';
+import chatRoutes from './routes/chats.js';
 import adminRoutes from './routes/admin.js';
 import availabilityRoutes from './routes/availability.js';
 import appointmentRoutes from './routes/appointments.js';
@@ -90,6 +91,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/patients', patientRoutes);
 app.use('/api/predictions', predictionRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/chats', chatRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/appointments', appointmentRoutes);
@@ -105,6 +107,7 @@ app.get('/', (req, res) => {
             patients: '/api/patients',
             predictions: '/api/predictions',
             reports: '/api/reports',
+            chats: '/api/chats',
             admin: '/api/admin'
         }
     });

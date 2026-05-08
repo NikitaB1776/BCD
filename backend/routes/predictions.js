@@ -11,7 +11,8 @@ import {
     verifyPrediction,
     getStats,
     deletePrediction,
-    addNotes
+    addNotes,
+    downloadPredictionReport
 } from '../controllers/predictionController.js';
 import { protect } from '../middleware/auth.js';
 import { isDoctor, isPatientOrDoctor } from '../middleware/roleCheck.js';
@@ -45,8 +46,11 @@ router.get('/history', isPatientOrDoctor, getHistory);
 // Stats (doctors only)
 router.get('/stats', isDoctor, getStats);
 
+// Prediction report download
+router.get('/:id/report', isPatientOrDoctor, downloadPredictionReport);
+
 // Individual prediction
-router.get('/:id', getPredictionById);
+router.get('/:id', isPatientOrDoctor, getPredictionById);
 
 // Doctor-only actions
 router.put('/:id/verify', isDoctor, verifyPrediction);

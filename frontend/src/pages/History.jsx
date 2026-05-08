@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Download,
   Trash2,
   AlertTriangle,
   CheckCircle,
@@ -59,6 +60,23 @@ const History = () => {
     } catch (error) {
       console.error('Error deleting prediction:', error);
       toast.error('Failed to delete prediction');
+    }
+  };
+
+  const handleDownload = async (predictionId, fileId) => {
+    try {
+      const response = await predictionsAPI.downloadReport(predictionId);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `prediction-${fileId || predictionId}.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+      toast.success('Report downloaded');
+    } catch (error) {
+      console.error('Error downloading report:', error);
+      toast.error('Failed to download report');
     }
   };
 
@@ -220,6 +238,13 @@ const History = () => {
                         </td>
                         <td className="px-4 py-4 text-right">
                           <div className="flex items-center justify-end space-x-2">
+                            <button
+                              onClick={() => handleDownload(pred._id, pred.predictionId)}
+                              className="p-2 text-gray-400 hover:text-primary-600 rounded-lg hover:bg-gray-100"
+                              title="Download report"
+                            >
+                              <Download size={18} />
+                            </button>
                             <Link
                               to={`/predictions/${pred._id}`}
                               className="p-2 text-gray-400 hover:text-primary-600 rounded-lg hover:bg-gray-100"

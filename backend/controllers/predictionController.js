@@ -6,6 +6,7 @@ import Patient from '../models/Patient.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import fetch from 'node-fetch';
 import FormData from 'form-data';
+import PDFDocument from 'pdfkit';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -310,7 +311,8 @@ export const getHistory = asyncHandler(async (req, res) => {
 export const getPredictionById = asyncHandler(async (req, res) => {
     const prediction = await Prediction.findById(req.params.id)
         .populate('patientId', 'name patientId age gender medicalHistory')
-        .populate('doctorId', 'name email');
+        .populate('doctorId', 'name email')
+        .populate('createdBy', 'name email role');
 
     if (!prediction) {
         res.status(404);
@@ -318,8 +320,13 @@ export const getPredictionById = asyncHandler(async (req, res) => {
     }
 
     // Check ownership (unless admin)
-    if (prediction.doctorId._id.toString() !== req.user._id.toString() &&
-        !['admin', 'superadmin'].includes(req.user.role)) {
+    const isAdmin = ['admin', 'superadmin'].includes(req.user.role);
+    const isDoctorOwner = prediction.doctorId &&
+        prediction.doctorId._id.toString() === req.user._id.toString();
+    const isPatientOwner = prediction.createdBy &&
+        prediction.createdBy._id.toString() === req.user._id.toString();
+
+    if (!isAdmin && !isDoctorOwner && !isPatientOwner) {
         res.status(403);
         throw new Error('Not authorized to view this prediction');
     }
@@ -500,6 +507,199 @@ export const addNotes = asyncHandler(async (req, res) => {
     });
 });
 
+/**
+ * @desc    Download prediction report (PDF)
+ * @route   GET /api/predictions/:id/report
+ * @access  Private (Patient or Doctor)
+ */
+export const downloadPredictionReport = asyncHandler(async (req, res) => {
+    const prediction = await Prediction.findById(req.params.id)
+        .populate('patientId', 'name patientId age gender')
+        .populate('doctorId', 'name email specialization licenseNumber');
+
+    if (!prediction) {
+        res.status(404);
+        throw new Error('Prediction not found');
+    }
+
+    const isPatientOwner = prediction.createdBy?.toString() === req.user._id.toString();
+    const isDoctorOwner = prediction.doctorId?.toString() === req.user._id.toString();
+    const isAdmin = ['admin', 'superadmin'].includes(req.user.role);
+
+    if (!isPatientOwner && !isDoctorOwner && !isAdmin) {
+        res.status(403);
+        throw new Error('Not authorized to download this report');
+    }
+
+    const doc = new PDFDocument({ margin: 50 });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+        'Content-Disposition',
+        `attachment; filename=prediction-${prediction.predictionId || prediction._id}.pdf`
+    );
+
+    doc.pipe(res);
+
+    const patientInfo = buildPatientInfo(prediction, req.user);
+    const doctorInfo = buildDoctorInfo(prediction);
+
+    generatePredictionPDFContent(doc, prediction, patientInfo, doctorInfo);
+    doc.end();
+});
+
+function buildPatientInfo(prediction, user) {
+    if (prediction.patientId) {
+        return {
+            name: prediction.patientId.name,
+            patientId: prediction.patientId.patientId,
+            age: prediction.patientId.age,
+            gender: prediction.patientId.gender
+        };
+    }
+
+    return {
+        name: user?.name || 'N/A',
+        patientId: 'N/A',
+        age: 'N/A',
+        gender: 'N/A',
+        email: user?.email || 'N/A'
+    };
+}
+
+function buildDoctorInfo(prediction) {
+    if (!prediction.doctorId) {
+        return null;
+    }
+
+    return {
+        name: prediction.doctorId.name,
+        specialization: prediction.doctorId.specialization,
+        licenseNumber: prediction.doctorId.licenseNumber,
+        email: prediction.doctorId.email
+    };
+}
+
+function getRiskLevel(predictionValue) {
+    const pred = String(predictionValue || '').toLowerCase();
+    if (pred === 'malignant' || pred === 'm') return 'High';
+    if (pred === 'benign' || pred === 'b') return 'Low';
+    return 'Normal';
+}
+
+function generatePredictionPDFContent(doc, prediction, patientInfo, doctorInfo) {
+    const confidence = (prediction.confidence * 100).toFixed(1);
+    const riskLevel = getRiskLevel(prediction.prediction);
+    const summary = buildPredictionSummary(prediction, confidence);
+    const recommendations = buildPredictionRecommendations(prediction.prediction);
+
+    doc.fontSize(20).font('Helvetica-Bold').text('BREAST CANCER DETECTION REPORT', { align: 'center' });
+    doc.moveDown(0.5);
+    doc.fontSize(10).font('Helvetica').text(
+        `Report ID: ${prediction.predictionId || prediction._id}`,
+        { align: 'center' }
+    );
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, { align: 'center' });
+    doc.moveDown();
+
+    doc.strokeColor('#cccccc').lineWidth(1)
+        .moveTo(50, doc.y).lineTo(550, doc.y).stroke();
+    doc.moveDown();
+
+    doc.fontSize(14).font('Helvetica-Bold').text('PATIENT INFORMATION');
+    doc.moveDown(0.5);
+    doc.fontSize(10).font('Helvetica');
+    doc.text(`Name: ${patientInfo.name}`);
+    doc.text(`Patient ID: ${patientInfo.patientId}`);
+    doc.text(`Age: ${patientInfo.age} years`);
+    doc.text(`Gender: ${patientInfo.gender}`);
+    if (patientInfo.email) {
+        doc.text(`Email: ${patientInfo.email}`);
+    }
+    doc.moveDown();
+
+    doc.fontSize(14).font('Helvetica-Bold').text('EXAMINING PHYSICIAN');
+    doc.moveDown(0.5);
+    doc.fontSize(10).font('Helvetica');
+    if (doctorInfo) {
+        doc.text(`Name: Dr. ${doctorInfo.name}`);
+        if (doctorInfo.specialization) doc.text(`Specialization: ${doctorInfo.specialization}`);
+        if (doctorInfo.licenseNumber) doc.text(`License: ${doctorInfo.licenseNumber}`);
+        if (doctorInfo.email) doc.text(`Email: ${doctorInfo.email}`);
+    } else {
+        doc.text('Doctor information not available');
+    }
+    doc.moveDown();
+
+    doc.fontSize(14).font('Helvetica-Bold').text('AI ANALYSIS RESULTS');
+    doc.moveDown(0.5);
+    doc.fontSize(10).font('Helvetica');
+
+    const predColor = String(prediction.prediction).toLowerCase() === 'malignant' ? '#dc2626'
+        : String(prediction.prediction).toLowerCase() === 'benign' ? '#16a34a' : '#2563eb';
+
+    doc.fillColor(predColor).fontSize(12).font('Helvetica-Bold')
+        .text(`Prediction: ${String(prediction.prediction).toUpperCase()}`);
+    doc.fillColor('#000000').fontSize(10).font('Helvetica');
+    doc.text(`Confidence: ${confidence}%`);
+    doc.text(`Risk Level: ${riskLevel}`);
+    doc.text(`Method: ${prediction.fusionType?.replace(/_/g, ' ') || 'N/A'}`);
+    doc.moveDown();
+
+    doc.fontSize(14).font('Helvetica-Bold').text('SUMMARY');
+    doc.moveDown(0.5);
+    doc.fontSize(10).font('Helvetica').text(summary, { align: 'justify' });
+    doc.moveDown();
+
+    doc.fontSize(14).font('Helvetica-Bold').text('RECOMMENDATIONS');
+    doc.moveDown(0.5);
+    doc.fontSize(10).font('Helvetica');
+    recommendations.forEach((rec, index) => {
+        doc.text(`${index + 1}. ${rec}`);
+    });
+    doc.moveDown();
+
+    doc.fontSize(9).font('Helvetica').fillColor('#666666')
+        .text(
+            'DISCLAIMER: This report is generated using AI-assisted analysis and is intended to support, not replace, clinical decision-making.',
+            { align: 'center' }
+        );
+}
+
+function buildPredictionSummary(prediction, confidence) {
+    const method = prediction.fusionType?.replace(/_/g, ' ') || 'AI analysis';
+    return `This AI-assisted analysis determined a ${prediction.prediction} classification with ${confidence}% confidence. ` +
+        `The analysis used ${method}. This report should be reviewed by a qualified medical professional before making clinical decisions.`;
+}
+
+function buildPredictionRecommendations(predictionValue) {
+    const pred = String(predictionValue || '').toLowerCase();
+    if (pred === 'malignant' || pred === 'm') {
+        return [
+            'Immediate consultation with an oncologist is recommended',
+            'Consider additional imaging studies (MRI, CT scan)',
+            'Biopsy may be required for definitive diagnosis',
+            'Discuss treatment options with the patient',
+            'Schedule follow-up appointment within 1 week'
+        ];
+    }
+
+    if (pred === 'benign' || pred === 'b') {
+        return [
+            'Continue regular screening schedule',
+            'Self-examination education recommended',
+            'Schedule follow-up in 6-12 months',
+            'Monitor for any changes in symptoms'
+        ];
+    }
+
+    return [
+        'Continue regular screening as per guidelines',
+        'Maintain healthy lifestyle',
+        'Schedule routine follow-up'
+    ];
+}
+
 export default {
     predictImage,
     predictTabular,
@@ -509,5 +709,6 @@ export default {
     verifyPrediction,
     getStats,
     deletePrediction,
-    addNotes
+    addNotes,
+    downloadPredictionReport
 };

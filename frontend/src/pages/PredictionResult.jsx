@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { predictionsAPI } from '../services/api';
 import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
 import {
   ArrowLeft,
   AlertTriangle,
@@ -19,6 +20,7 @@ import {
 const PredictionResult = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [prediction, setPrediction] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showDetails, setShowDetails] = useState(false);
@@ -35,7 +37,7 @@ const PredictionResult = () => {
     } catch (error) {
       console.error('Error fetching prediction:', error);
       toast.error('Failed to load prediction');
-      navigate('/history');
+      navigate(user?.role === 'patient' ? '/my-history' : '/history');
     } finally {
       setLoading(false);
     }
@@ -70,6 +72,26 @@ const PredictionResult = () => {
         border: 'border-blue-200',
         badge: 'badge-normal'
       };
+    }
+  };
+
+  const handleDownloadReport = async () => {
+    setGenerating(true);
+    try {
+      const response = await predictionsAPI.downloadReport(id);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `prediction-${prediction?.predictionId || id}.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+      toast.success('Report downloaded');
+    } catch (error) {
+      console.error('Error downloading report:', error);
+      toast.error('Failed to download report');
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -130,6 +152,23 @@ const PredictionResult = () => {
                   style={{ width: `${prediction?.confidence * 100}%` }}
                 ></div>
               </div>
+            </div>
+
+            <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+              <button
+                onClick={handleDownloadReport}
+                disabled={generating}
+                className="btn-secondary flex-1 flex items-center justify-center"
+              >
+                {generating ? (
+                  <div className="spinner"></div>
+                ) : (
+                  <>
+                    <Download size={18} className="mr-2" />
+                    Download Report
+                  </>
+                )}
+              </button>
             </div>
           </div>
 
@@ -288,6 +327,20 @@ const PredictionResult = () => {
 
         {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={handleDownloadReport}
+            disabled={generating}
+            className="btn-primary flex-1 flex items-center justify-center"
+          >
+            {generating ? (
+              <div className="spinner"></div>
+            ) : (
+              <>
+                <Download size={18} className="mr-2" />
+                Download Report
+              </>
+            )}
+          </button>
           <Link
             to="/upload"
             className="btn-secondary flex-1 flex items-center justify-center"
