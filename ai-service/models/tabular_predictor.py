@@ -37,8 +37,10 @@ from config import (
 try:
     from utils.preprocessing import preprocess_tabular_input
     PREPROCESSING_AVAILABLE = True
-except ImportError:
-    print("Warning: Tabular preprocessing utilities not available.")
+    print("✅ preprocessing imported")
+except Exception as e:
+    import traceback
+    traceback.print_exc()
     PREPROCESSING_AVAILABLE = False
 
 try:

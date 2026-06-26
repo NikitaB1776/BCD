@@ -213,12 +213,57 @@ const SelfTest = () => {
   };
 
   const parseTabularValueFromText = (text, field) => {
-    const escapedField = field.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = escapedField.replace(/_/g, '[\\s_-]*');
-    const regex = new RegExp(`${pattern}\\s*[:=]\\s*(-?\\d*\\.?\\d+)`, 'i');
-    const match = text.match(regex);
-    return match ? match[1] : null;
+  const fieldMappings = {
+    radius_mean: 'Radius Mean',
+    texture_mean: 'Texture Mean',
+    perimeter_mean: 'Perimeter Mean',
+    area_mean: 'Area Mean',
+
+    smoothness_mean: 'Smoothness Mean',
+    compactness_mean: 'Compactness Mean',
+    concavity_mean: 'Concavity Mean',
+    'concave points_mean': 'Concave Points Mean',
+    symmetry_mean: 'Symmetry Mean',
+    fractal_dimension_mean: 'Fractal Dimension Mean',
+
+    radius_se: 'Radius Standard Error',
+    texture_se: 'Texture Standard Error',
+    perimeter_se: 'Perimeter Standard Error',
+    area_se: 'Area Standard Error',
+
+    smoothness_se: 'Smoothness Standard Error',
+    compactness_se: 'Compactness Standard Error',
+    concavity_se: 'Concavity Standard Error',
+    'concave points_se': 'Concave Points Standard Error',
+    symmetry_se: 'Symmetry Standard Error',
+    fractal_dimension_se: 'Fractal Dimension Standard Error',
+
+    radius_worst: 'Worst Radius',
+    texture_worst: 'Worst Texture',
+    perimeter_worst: 'Worst Perimeter',
+    area_worst: 'Worst Area',
+
+    smoothness_worst: 'Worst Smoothness',
+    compactness_worst: 'Worst Compactness',
+    concavity_worst: 'Worst Concavity',
+    'concave points_worst': 'Worst Concave Points',
+    symmetry_worst: 'Worst Symmetry',
+    fractal_dimension_worst: 'Worst Fractal Dimension'
   };
+
+  const label = fieldMappings[field];
+
+  if (!label) return null;
+
+  const regex = new RegExp(
+    `${label}\\s+(-?\\d+(?:\\.\\d+)?)`,
+    'i'
+  );
+
+  const match = text.match(regex);
+
+  return match ? match[1] : null;
+};
 
   const extractTabularDataFromPdf = async (file) => {
     const arrayBuffer = await file.arrayBuffer();
